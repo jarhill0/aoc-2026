@@ -25,7 +25,7 @@ def main():
         print(f"Error: part {argv[2]!r} is not a number.", file=stderr)
         exit(1)
 
-    solver = ["/bin/bash", "-i", "-c", " ".join(argv[3:])]
+    solver = ["/bin/zsh", "-c", " ".join(argv[3:])]
     puzzle_inp = AOCInput(int(argv[1]))
 
     with open(puzzle_inp.filename) as input_file:
