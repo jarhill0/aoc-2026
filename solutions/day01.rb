@@ -9,7 +9,9 @@ class Day01 < Solution
     count(INP.lines).map { |id, ct| [ct, id] }.sort.reverse.take(3).reduce(1) { |acc, elem| acc * elem[1].to_i }
   end
 
-  def solve2; end
+  def solve2
+    count(INP.lines).map { |id, ct| [ct, id] }.sort.take(3).reduce(1) { |acc, elem| acc * elem[1].to_i }
+  end
 
   private
 
