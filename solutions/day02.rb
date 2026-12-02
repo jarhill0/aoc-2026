@@ -13,7 +13,15 @@ class Day02 < Solution
     end
   end
 
-  def solve2; end
+  def solve2
+    pos = 0
+    colors_available = program_count
+    until colors_available.empty?
+      furthest_color = colors_available.keys.max_by { |c| distance(pos, c) }
+      pos += distance(pos, furthest_color) + (COLORS.length * (colors_available.delete(furthest_color) - 1))
+    end
+    pos
+  end
 
   private
 
@@ -24,6 +32,15 @@ class Day02 < Solution
 
   def program
     INP.content.chars.map { |c| COLORS.index(c) }
+  end
+
+  def program_count
+    {}.tap do |count|
+      program.each do |c|
+        count[c] ||= 0
+        count[c] += 1
+      end
+    end
   end
 end
 
