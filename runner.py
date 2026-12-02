@@ -8,7 +8,7 @@ from sys import argv, stderr, exit
 from requests import Session
 
 session = Session()
-session.headers['User-Agent'] = 'AOC runner by Joey <joey@reeshill.net>'
+session.headers["User-Agent"] = "AOC runner by Joey <joey@reeshill.net>"
 
 
 def main():
@@ -33,12 +33,19 @@ def main():
             solver, stdin=input_file, stdout=subprocess.PIPE, universal_newlines=True
         )
 
+    print(result.stdout)
+
     if result.returncode:
         print(f"Error: exited with status {result.returncode}", file=stderr)
         exit(result.returncode)
     solution = result.stdout.strip().rpartition("\n")[2].strip()
 
     print("Your answer:", solution)
+
+    if input("Submit? [Y/n] ")[0].lower() != "y":
+        print("Not submitting.")
+        exit(0)
+
     print("Submitting...")
     print(puzzle_inp.answer(int(argv[2]), solution))
 

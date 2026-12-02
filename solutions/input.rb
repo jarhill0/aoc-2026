@@ -2,7 +2,7 @@
 
 class Input
   def initialize
-    @content = $stdin.read
+    @content = $stdin.read.strip
   end
 
   attr_reader :content
