@@ -2,7 +2,6 @@
 
 require_relative 'input'
 require_relative 'solution'
-require 'set'
 
 class Day02 < Solution
   COLORS = 'roygbv'
@@ -26,8 +25,7 @@ class Day02 < Solution
   private
 
   def distance(from, to)
-    d = (((to % COLORS.length) - (from % COLORS.length) + COLORS.length) % COLORS.length)
-    d.zero? ? COLORS.length : d
+    (((to % COLORS.length) - (from % COLORS.length) + COLORS.length - 1) % COLORS.length) + 1
   end
 
   def program
