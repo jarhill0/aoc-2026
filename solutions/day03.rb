@@ -5,8 +5,6 @@ require_relative 'solution'
 require 'set'
 
 class Day03 < Solution
-  # hmm, feeling like this iterative check-membership flow will fly for part one but not part 2
-  # as an alternative, I could have two hashes with keys being row/col indices and values being arrays of the other…
   def solve
     trees.map { |pt| count_squares_at(pt) }.sum
   end
