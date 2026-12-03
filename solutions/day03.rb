@@ -11,7 +11,9 @@ class Day03 < Solution
     trees.map { |pt| count_squares_at(pt) }.sum
   end
 
-  def solve2; end
+  def solve2
+    trees.map { |pt| count_rotated_squares_at(pt) }.sum
+  end
 
   private
 
@@ -42,6 +44,22 @@ class Day03 < Solution
         1
       else
         0
+      end
+    end
+  end
+
+  def count_rotated_squares_at(point)
+    x, y = point
+    (0..(max_x - x)).sum do |w|
+      (1..(max_y - y)).sum do |h|
+        p2 = [x + w, y + h]
+        p3 = [x - h, y + w]
+        p4 = [x + w - h, y + w + h]
+        if trees.include?(p2) && trees.include?(p3) && trees.include?(p4)
+          1
+        else
+          0
+        end
       end
     end
   end
