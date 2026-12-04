@@ -7,7 +7,7 @@ require 'set'
 class Day04 < Solution
   ANY = '?'
   def solve
-    INP.lines.map { |line| min_instruction_cost(line).tap { |x| p line, x } }.sum
+    INP.lines.map { |line| min_instruction_cost(line) }.sum
   end
 
   def solve2; end
@@ -29,7 +29,6 @@ class Day04 < Solution
         i += len
       end
 
-      p chars
       chars.length == 1 || (chars.length == 2 && chars.include?(ANY))
     end
   end
