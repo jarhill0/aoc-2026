@@ -10,7 +10,9 @@ class Day04 < Solution
     INP.lines.map { |line| min_instruction_cost(line) }.sum
   end
 
-  def solve2; end
+  def solve2
+    min_instruction_cost(INP.lines.join)
+  end
 
   private
 
