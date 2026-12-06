@@ -8,7 +8,7 @@ class Day05 < Solution
     reachable_in.sum
   end
 
-  def solve2; end
+  def solve2 = reachable_with_screen_limit.sum
 
   private
 
@@ -36,6 +36,17 @@ class Day05 < Solution
     last_reached = reachable
     steps.times do
       reached = reach_from(last_reached).reject { reachable.include?(it) }
+      reachable.merge(reached)
+      last_reached = reached
+    end
+    reachable
+  end
+
+  def reachable_with_screen_limit
+    reachable = Set.new([0])
+    last_reached = reachable
+    while last_reached.length.positive?
+      reached = reach_from(last_reached).reject { reachable.include?(it) }.reject { it > 9999 }
       reachable.merge(reached)
       last_reached = reached
     end
