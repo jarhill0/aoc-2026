@@ -13,7 +13,7 @@ class Day07 < Solution
   private
 
   def locations
-    @locations ||= INP.lines.map do |line|
+    @locations ||= INP.lines.to_h do |line|
       words = line.split
       name = words.first
       location =
@@ -25,7 +25,7 @@ class Day07 < Solution
           { kind: :midpoint, locations: [words[3], words[5]].freeze }
         end
       [name, location.freeze]
-    end.to_h.freeze
+    end.freeze
   end
 
   # no memoization to start… will add when/if needed
