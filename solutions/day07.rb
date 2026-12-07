@@ -4,80 +4,111 @@ require_relative 'input'
 require_relative 'solution'
 
 class Day07 < Solution
-  def initialize
-    super
-    @rule_id = 0
-  end
-
   def solve
     locate('SHOVEL').join(',')
   end
 
   def solve2
-    locate('CFBNGG').join(',')
+    all_locations = build_locations
+    p all_locations
+    puts all_locations.count # currently 341
+    all_locations['X'].join(',')
   end
 
   private
 
   def locations
-    @locations ||= {}.tap do |locations|
-      INP.lines.each do |line|
-        add_rule = lambda do |name, rule|
-          rule[:id] = new_rule_id
-          locations[name] ||= []
-          locations[name] << rule.freeze
-        end
-        words = line.split
-        name = words.first
-        if line.include?('at')
-          add_rule.call(name, { kind: :coords, coords: words.last.split(',').map(&:to_i).freeze })
-        elsif line.include?('from')
-          delta = words[2].split(',').map(&:to_i).freeze
-          add_rule.call(name, { kind: :relative, delta:, basis: words.last })
-          add_rule.call(words.last, { kind: :relative, delta: [-delta.first, -delta.last].freeze, basis: name })
-        else
-          left = words[3]
-          right = words[5]
+    @locations ||= all_rules.to_h.freeze
+  end
 
-          add_rule.call(name, { kind: :midpoint, locations: [left, right].freeze })
-          add_rule.call(left, { kind: :extension, locations: [right, name].freeze })
-          add_rule.call(right, { kind: :extension, locations: [left, name].freeze })
+  def all_rules
+    @all_rules ||= INP.lines.map do |line|
+      words = line.split
+      name = words.first
+      location =
+        if line.include?('at')
+          { kind: :coords, coords: words.last.split(',').map(&:to_i).freeze }
+        elsif line.include?('from')
+          { kind: :relative, delta: words[2].split(',').map(&:to_i).freeze, basis: words.last }
+        else
+          { kind: :midpoint, locations: [words[3], words[5]].freeze }
         end
-      end
+      [name, location.freeze]
     end.freeze
   end
 
-  def new_rule_id
-    @rule_id += 1
-  end
-
-  # random ideas:
-  # - memoization (mentioned)
-  # - a "seen" set of rules to catch & prevent these loops
-  # - we can invert the "relative" rules to get solid information
-  # - should we be tracking multiple rules per location name?
-
   # no memoization to start… will add when/if needed
-  def locate(name, callstack = [])
-    p name
-    entry = locations[name].find { !callstack.include?(it[:id]) }
-    callstack += [entry[:id]]
+  def locate(name)
+    entry = locations[name]
     case entry[:kind]
     when :coords
       entry[:coords]
     when :relative
-      basis = locate(entry[:basis], callstack)
+      basis = locate(entry[:basis])
       [basis.first + entry[:delta].first, basis.last + entry[:delta].last].freeze
     when :midpoint
-      a, b = entry[:locations].map { locate(it, callstack) }
+      a, b = entry[:locations].map { locate(it) }
       [(a.first + b.first) / 2, (a.last + b.last) / 2].freeze
-    when :extension
-      first, second = entry[:locations].map { locate(it, callstack) }
-      [(2 * second.first) - first.first, (2 * second.last) - first.last].freeze
     else
-      raise "Unknown entry kind #{entry[:kind]} for #{name}"
+      raise "Unknown entry kind #{entry[:kind]}"
     end
   end
+
+  def build_locations
+    locs = {}
+    all_rules.each do |name, entry|
+      next unless entry[:kind] == :coords
+
+      locs[name] = entry[:coords].freeze
+    end
+    applied_anything = true
+    while applied_anything
+      applied_anything = false
+
+      all_rules.each do |name, entry|
+        next if entry[:kind] == :coords
+
+        if entry[:kind] == :relative
+          next if locs.key?(name) && locs.key?(entry[:basis])
+
+          delta = entry[:delta]
+          if locs.key?(name)
+            locs[entry[:basis]] = [locs[name].first - delta.first, locs[name].last - delta.last].freeze
+            applied_anything = true
+          end
+          if locs.key?(entry[:basis])
+            locs[name] = [locs[entry[:basis]].first + delta.first, locs[entry[:basis]].last + delta.last].freeze
+            applied_anything = true
+          end
+        else # midpoint
+          left, right = entry[:locations]
+          left_loc = locs[left]
+          right_loc = locs[right]
+          name_loc = locs[name]
+          next if left_loc && right_loc && name_loc
+
+          if left_loc && right_loc
+            locs[name] = [(left_loc.first + right_loc.first) / 2, (left_loc.last + right_loc.last) / 2].freeze
+            applied_anything = true
+          end
+          if left_loc && name_loc
+            locs[right] = [(2 * name_loc.first) - left_loc.first, (2 * name_loc.last) - left_loc.last]
+            applied_anything = true
+          end
+          if right_loc && name_loc
+            locs[left] = [(2 * name_loc.first) - right_loc.first, (2 * name_loc.last) - right_loc.last]
+            applied_anything = true
+          end
+        end
+      end
+    end
+    locs
+  end
+
+  # some more rules to apply?
+  # (B is between A and C) ^ (D is between A and C) => B = D, symbolically
+  # likewise,
+  # (B is between A and C) ^ (B is between X and C) => A = X, symbolically
 end
 
 Day07.new.execute
