@@ -10,8 +10,7 @@ class Day07 < Solution
 
   def solve2
     all_locations = build_locations
-    p all_locations
-    puts all_locations.count # currently 341
+    puts all_locations.count # currently 390
     all_locations['X'].join(',')
   end
 
@@ -56,7 +55,8 @@ class Day07 < Solution
 
   def build_locations
     locs = {}
-    all_rules.each do |name, entry|
+    rules = collapse_equivalencies(all_rules)
+    rules.each do |name, entry|
       next unless entry[:kind] == :coords
 
       locs[name] = entry[:coords].freeze
@@ -65,7 +65,7 @@ class Day07 < Solution
     while applied_anything
       applied_anything = false
 
-      all_rules.each do |name, entry|
+      rules.each do |name, entry|
         next if entry[:kind] == :coords
 
         if entry[:kind] == :relative
@@ -105,10 +105,65 @@ class Day07 < Solution
     locs
   end
 
-  # some more rules to apply?
+  def collapse_equivalencies(rules)
+    while (equivalent_pair = find_equivalent_pair(rules))
+      from, to = equivalent_pair
+      from, to = to, from if from == 'X'
+      puts "Replacing #{from} with #{to}"
+
+      replace_rules(rules, from, to)
+    end
+    rules
+  end
+
   # (B is between A and C) ^ (D is between A and C) => B = D, symbolically
   # likewise,
   # (B is between A and C) ^ (B is between X and C) => A = X, symbolically
+  def find_equivalent_pair(rules)
+    rules.each do |name, entry|
+      next unless entry[:kind] == :midpoint
+
+      match = rules.find do |n2, e2|
+        n2 != name && e2[:kind] == :midpoint && Set.new(entry[:locations]) == Set.new(e2[:locations])
+      end
+
+      return [name, match.first] if match
+
+      left, right = entry[:locations]
+
+      left_match = rules.find do |n2, e2|
+        n2 == name && e2[:kind] == :midpoint && e2[:locations].include?(right) && !e2[:locations].include?(left)
+      end
+
+      return [left, left_match.last[:locations].reject { it == right }.first] if left_match
+
+      right_match = rules.find do |n2, e2|
+        n2 == name && e2[:kind] == :midpoint && e2[:locations].include?(left) && !e2[:locations].include?(right)
+      end
+
+      return [right, right_match.last[:locations].reject { it == left }.first] if right_match
+    end
+    nil
+  end
+
+  def replace_rules(rules, from, to)
+    rules.each_with_index do |pair, i|
+      name, entry = pair
+      rules[i][0] = to if name == from
+      case entry[:kind]
+      when :relative
+        next unless entry[:basis] == from
+
+        rules[i][1] = entry.merge(basis: to)
+      when :midpoint
+        a, b = entry[:locations]
+        rules[i][1] = entry.merge(locations: [to, b].freeze) if a == from
+        rules[i][1] = entry.merge(locations: [a, to].freeze) if b == from
+      else # rubocop:disable Style/EmptyElse
+        # no-op
+      end
+    end
+  end
 end
 
 Day07.new.execute
