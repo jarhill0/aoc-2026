@@ -5,12 +5,15 @@ require_relative 'solution'
 
 class Day08 < Solution
   def solve
-    (password_start...(password_start + password_length)).map { letter_at(it) }.join
+    password
   end
 
   def solve2
-    start = password_start + 100_000_000_000_000
-    (start...(start + password_length)).map { letter_at(it) }.join
+    password(password_start + 100_000_000_000_000)
+  end
+
+  def password(start = password_start, length = password_length)
+    (start...(start + length)).map { letter_at(it) }.join
   end
 
   private
