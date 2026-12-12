@@ -8,7 +8,10 @@ class Day08 < Solution
     (password_start...(password_start + password_length)).map { letter_at(it) }.join
   end
 
-  def solve2; end
+  def solve2
+    start = password_start + 100_000_000_000_000
+    (start...(start + password_length)).map { letter_at(it) }.join
+  end
 
   private
 
