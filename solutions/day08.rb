@@ -38,7 +38,7 @@ class Day08 < Solution
     round_added = quadratic_solution(distance_past_seed_end).ceil
     position_in_round = distance_past_seed_end - length_after_round(round_added - 1)
 
-    # sourced from (round_added...round_added), with reversal.
+    # sourced from (round_added...(2 * round_added)), with reversal.
     letter_at(round_added + (round_added - position_in_round))
   end
 
